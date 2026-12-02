@@ -47,6 +47,8 @@ import { PageThumbnail } from '@/features/scanner/components/PageThumbnail';
 import { ProcessingScreen } from '@/features/scanner/components/ProcessingScreen';
 import { WelcomeScreen } from '@/features/scanner/components/WelcomeScreen';
 import { useSaveToHistory } from '@/features/history/hooks/useSaveToHistory';
+import { DraftResumeCard } from '@/features/draft/components/DraftResumeCard';
+import { useDraftResume } from '@/features/draft/hooks/useDraftResume';
 import { decodeImportedFile } from '@/features/scanner/lib/captureFallback';
 import { capturePaperSelection } from '@/features/scanner/lib/paperFormats';
 import { useActivePage } from '@/features/scanner/hooks/useActivePage';
@@ -96,6 +98,7 @@ export function ScannerScreen({ onOpenHistory }: ScannerScreenProps = {}): React
   const setPhase = useScannerStore((s) => s.setPhase);
   const phase = useScannerStore((s) => s.phase);
   const pages = useScannerStore((s) => s.pages);
+  const rawCaptureCount = useScannerStore((s) => s.rawCaptures.length);
   const resetDocument = useScannerStore((s) => s.resetDocument);
   const applyFilterToAll = useScannerStore((s) => s.applyFilterToAll);
   const reorderPages = useScannerStore((s) => s.reorderPages);
@@ -124,6 +127,19 @@ export function ScannerScreen({ onOpenHistory }: ScannerScreenProps = {}): React
    * itself.
    */
   const started = phase !== 'welcome';
+
+  // A scan the OS killed mid-way is offered back on the welcome screen — but
+  // only when nothing is being worked on in memory; otherwise the document on
+  // screen IS the draft.
+  const { draft, resuming, resume: resumeDraft, discard: discardDraft } = useDraftResume(
+    phase === 'welcome' && pages.length === 0 && rawCaptureCount === 0,
+  );
+  const handleResumeDraft = useCallback(() => {
+    void resumeDraft();
+  }, [resumeDraft]);
+  const handleDiscardDraft = useCallback(() => {
+    void discardDraft();
+  }, [discardDraft]);
 
   // Where the corner editor (`editing-corners`) should return on Confirm/
   // Cancel — the grid re-entry returns to `'grid'`, but the new `'adjust'`
@@ -343,6 +359,16 @@ export function ScannerScreen({ onOpenHistory }: ScannerScreenProps = {}): React
         onStart={handleStart}
         onImportFile={handleImportFromWelcome}
         onOpenHistory={onOpenHistory}
+        draftSlot={
+          draft ? (
+            <DraftResumeCard
+              draft={draft}
+              resuming={resuming}
+              onResume={handleResumeDraft}
+              onDiscard={handleDiscardDraft}
+            />
+          ) : undefined
+        }
       />
     );
   }

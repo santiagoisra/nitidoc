@@ -31,9 +31,15 @@ export interface WelcomeScreenProps {
   readonly onImportFile: (files: readonly File[]) => Promise<void>;
   /** Opens the scan history. Omitted by callers that do not mount the history (tests, embeds). */
   readonly onOpenHistory?: () => void;
+  /**
+   * Rendered at the top when present: the "resume your unfinished scan" card
+   * (`DraftResumeCard`). A slot rather than props so this screen stays unaware
+   * of how drafts are stored.
+   */
+  readonly draftSlot?: ReactNode;
 }
 
-export function WelcomeScreen({ onStart, onImportFile, onOpenHistory }: WelcomeScreenProps): ReactNode {
+export function WelcomeScreen({ onStart, onImportFile, onOpenHistory, draftSlot }: WelcomeScreenProps): ReactNode {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
@@ -65,6 +71,8 @@ export function WelcomeScreen({ onStart, onImportFile, onOpenHistory }: WelcomeS
 
   return (
     <div className="flex w-full max-w-md flex-1 flex-col items-center justify-center gap-8 py-6" data-testid="welcome-screen">
+      {draftSlot}
+
       {/* Floating document illustration — pure CSS. A warm paper card with
           visible "written" lines, gently floating over a soft shadow. */}
       <div className="animate-float relative flex h-44 w-full items-center justify-center" aria-hidden="true">
