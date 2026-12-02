@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BrandGlyph, LanguageToggle, ToastHost } from '@/shared/ui';
 import { LocaleProvider } from '@/shared/i18n';
 import { HistoryScreen } from '@/features/history/components/HistoryScreen';
 import { ScannerScreen } from '@/features/scanner/components/ScannerScreen';
 import { useScannerStore } from '@/features/scanner/store/scannerStore';
+import { startDraftAutosave } from '@/features/draft/lib/draftAutosave';
 
 /**
  * App shell — Fase 1 has a single screen (the scanner), no router.
@@ -52,6 +53,10 @@ import { useScannerStore } from '@/features/scanner/store/scannerStore';
  */
 export function App(): ReactNode {
   const phase = useScannerStore((state) => state.phase);
+
+  // Persist the scan in progress as it is built, so the OS killing the app in
+  // the background (common on Android) no longer loses it. See draftAutosave.ts.
+  useEffect(() => startDraftAutosave(useScannerStore), []);
 
   /**
    * Scan history (history design section 6). The app still has no router — one

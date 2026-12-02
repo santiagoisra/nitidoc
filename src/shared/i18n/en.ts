@@ -191,4 +191,8 @@ export const en = {
   'history.unavailable': 'Your browser has storage disabled, so scans cannot be saved.',
   'history.restoredNotice':
     'Restored from history — cropping now trims the already-straightened page instead of re-detecting the sheet.',
+  'draft.title': 'You have an unfinished scan',
+  'draft.pageCount': { one: '{n} page saved', other: '{n} pages saved' },
+  'draft.resume': 'Continue',
+  'draft.discard': 'Discard',
 } satisfies Record<string, TranslationValue>;

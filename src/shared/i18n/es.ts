@@ -192,4 +192,8 @@ export const es = {
   'history.unavailable': 'Tu navegador tiene el almacenamiento desactivado, así que no se pueden guardar escaneos.',
   'history.restoredNotice':
     'Restaurado del historial: recortar ahora recorta la página ya enderezada, no vuelve a detectar la hoja.',
+  'draft.title': 'Tenés un escaneo sin terminar',
+  'draft.pageCount': { one: '{n} página guardada', other: '{n} páginas guardadas' },
+  'draft.resume': 'Continuar',
+  'draft.discard': 'Descartar',
 } satisfies Record<keyof typeof en, TranslationValue>;

@@ -49,7 +49,7 @@ function isQuotaError(error: unknown): boolean {
  * save, because asking before there is anything to protect is pointless.
  */
 let persistenceRequested = false;
-async function requestPersistenceOnce(): Promise<void> {
+export async function requestPersistenceOnce(): Promise<void> {
   if (persistenceRequested) return;
   persistenceRequested = true;
   try {

@@ -264,6 +264,20 @@ export interface DocumentActions {
    * capture or processing step behind it.
    */
   readonly loadDocumentFromHistory: (documentId: string, pages: readonly DocumentPage[]) => void;
+
+  // ── in-progress draft (draftAutosave.ts) ────────────────────────
+  /**
+   * Replaces the entire document with one rebuilt from the autosaved draft
+   * after the app was killed: its pages AND its not-yet-processed raw
+   * captures, under its original identity (so finishing it updates the same
+   * history record), landing on `phase`. Same teardown as `resetDocument`.
+   */
+  readonly restoreDraft: (draft: {
+    readonly documentId: string;
+    readonly pages: readonly DocumentPage[];
+    readonly rawCaptures: readonly RawCapture[];
+    readonly phase: DocumentPhase;
+  }) => void;
 }
 
 export const initialDocumentSlice: DocumentSlice = {
@@ -512,6 +526,18 @@ export function createDocumentActions(
           documentId,
           pages: reindex([...pages]),
           phase: 'grid',
+        };
+      }),
+
+    restoreDraft: ({ documentId, pages, rawCaptures, phase }) =>
+      set((state) => {
+        releaseDocumentResources(state);
+        return {
+          ...initialDocumentSlice,
+          documentId,
+          pages: reindex([...pages]),
+          rawCaptures: reindex([...rawCaptures]),
+          phase,
         };
       }),
   };

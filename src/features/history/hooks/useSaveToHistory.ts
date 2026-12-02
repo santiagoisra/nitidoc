@@ -7,9 +7,11 @@
  * through `DocumentSlice.documentId`, so the second one to fire UPDATES the
  * record the first one wrote rather than creating a duplicate.
  *
- * Deliberately not fired per-capture: incremental autosave would write during
- * the phase of highest memory pressure and leave half-finished documents in the
- * database to reconcile (design section 2, "when is a scan written").
+ * Deliberately not fired per-capture: the history only ever holds finished
+ * documents. The document still being scanned is protected separately by the
+ * in-progress draft (`features/draft/lib/draftAutosave.ts`), which writes each
+ * already-compressed image once, to its own stores, and is cleared the moment
+ * this save lands.
  */
 
 import { useCallback } from 'react';

@@ -59,6 +59,17 @@ function upgradeSchema(db: IDBDatabase): void {
     // (design section 3).
     db.createObjectStore(HISTORY.PAGES_STORE, { keyPath: ['docId', 'order'] });
   }
+
+  // v2: the in-progress draft (see `draftRepository.ts`).
+  if (!db.objectStoreNames.contains(HISTORY.DRAFT_META_STORE)) {
+    db.createObjectStore(HISTORY.DRAFT_META_STORE, { keyPath: 'key' });
+  }
+  if (!db.objectStoreNames.contains(HISTORY.DRAFT_ITEMS_STORE)) {
+    db.createObjectStore(HISTORY.DRAFT_ITEMS_STORE, { keyPath: 'id' });
+  }
+  if (!db.objectStoreNames.contains(HISTORY.DRAFT_BLOBS_STORE)) {
+    db.createObjectStore(HISTORY.DRAFT_BLOBS_STORE, { keyPath: 'key' });
+  }
 }
 
 /**

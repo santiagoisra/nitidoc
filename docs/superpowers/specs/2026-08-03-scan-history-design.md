@@ -248,3 +248,33 @@ emulator image is installed, so the on-device behaviors this packaging is
 scheme, and the share sheet receiving the PDF — remain unverified in the only
 environment that can actually settle them. That is device QA, and it is the next
 step before this is called done.
+
+## 10. Follow-on: in-progress draft (survive the app being killed)
+
+Reported from Android: a user scanned a whole document, left the phone, and on
+return nothing had been saved. Root cause: the history (above) is written only
+when a document is *finished*; until then every capture and page lived only in
+the Zustand store. Android kills a backgrounded app's WebView (and Chrome
+discards background tabs) under memory pressure, so the whole scan went with it.
+
+Fix (`src/features/draft/`): the document being built is autosaved continuously
+to three extra stores in this same database (schema v2, additive):
+
+- `draftMeta` — one row (`'current'`): document id, phase, item order, cover.
+- `draftItems` — one small row per raw capture / page (recipe, dimensions,
+  ~150px thumbnail JPEG).
+- `draftBlobs` — the full-size JPEGs, keyed `${itemId}:original|warped`, so a
+  filter/rotation/reorder rewrites a few hundred bytes, and a raw capture
+  becoming a page writes only its new warp (the original is reused by reference).
+
+Writes are debounced (~400ms), incremental (object identity = unchanged), one
+transaction each, and flushed immediately on `visibilitychange: hidden` /
+`pagehide`. Unlike the history, the draft keeps `originalBlob`, since an
+unfinished page may still need detection or re-cropping.
+
+The draft is cleared when the document reaches `done` (it is in the history by
+then) or becomes empty after having been saved; it is never cleared merely
+because the app started empty. On launch, the welcome screen offers
+"Continuar / Descartar". Pending raw captures resume on the camera (never
+straight into `processing`, in case the batch step is what got the app killed);
+otherwise `adjust`/`grid`.
